@@ -40,7 +40,7 @@ cd /path/to/pantoum
 
 node dist/cli.js \
   --localPath /path/to/your-spfx-repo \
-  --toVersion 1.23.0 \
+  --toVersion 1.23.2 \
   --onSingleSolutionFail continue \
   --perSolutionReports true \
   --aiFixM365Errors true
