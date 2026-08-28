@@ -59,7 +59,7 @@ async function loadSettings(settingsOverrides?: Record<string, unknown>) {
     (resolved.agent_provider as 'claude' | 'github-copilot' | undefined) ?? 'claude',
   );
   const thinkingEffort = (resolved.thinking_effort as string) || 'high';
-  return { cliArgs, claudeModel, thinkingEffort };
+  return { cliArgs, claudeModel, thinkingEffort, resolved };
 }
 
 export class UpgradeOrchestrator {
@@ -148,10 +148,10 @@ export class UpgradeOrchestrator {
     };
 
     try {
-      const { cliArgs, claudeModel, thinkingEffort } = await loadSettings(settingsOverrides);
+      const { cliArgs, claudeModel, thinkingEffort, resolved } = await loadSettings(settingsOverrides);
       const localPath = this.computeLocalPath(solutions);
 
-      const upgradeOptions = await this.buildUpgradeOptions(solutions, cliArgs, claudeModel, localPath, thinkingEffort);
+      const upgradeOptions = await this.buildUpgradeOptions(solutions, cliArgs, claudeModel, localPath, thinkingEffort, resolved);
 
       this.sessionManager.updateSession(sessionId, { status: 'running' });
       this.sessionManager.broadcast({
@@ -369,10 +369,10 @@ export class UpgradeOrchestrator {
     const startTime = Date.now();
 
     try {
-      const { cliArgs, claudeModel, thinkingEffort } = await loadSettings(settingsOverrides);
+      const { cliArgs, claudeModel, thinkingEffort, resolved } = await loadSettings(settingsOverrides);
       const localPath = this.computeLocalPath(solutions);
 
-      const upgradeOptions = await this.buildUpgradeOptions(solutions, cliArgs, claudeModel, localPath, thinkingEffort);
+      const upgradeOptions = await this.buildUpgradeOptions(solutions, cliArgs, claudeModel, localPath, thinkingEffort, resolved);
 
       this.sessionManager.updateSession(sessionId, { status: 'running' });
       this.sessionManager.broadcast({
@@ -500,9 +500,11 @@ export class UpgradeOrchestrator {
     claudeModel: string,
     localPath: string,
     thinkingEffort?: string,
+    settingsSnapshot?: Record<string, unknown>,
   ): Promise<any> {
     return {
       localPath,
+      settingsSnapshot,
       includeSolutions: solutions,
       excludeSolutions: [] as string[],
       excludePatchIds: (cliArgs.excludePatchIds as string[]) || [],

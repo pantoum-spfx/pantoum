@@ -27,6 +27,7 @@ export const AGENT_PROVIDER_OPTIONS: ReadonlyArray<{ value: AgentProvider; label
 export interface PantoumSettings {
   // Target Configuration
   target_version: string;
+  upgrade_react_18: boolean;
   excluded_patches: string[];
   env_injection_strategy: EnvInjectionStrategy;
 
@@ -81,6 +82,7 @@ export interface PantoumSettings {
  * inside the AI Behaviour tab).
  */
 export const SETTING_LABELS: Partial<Record<keyof PantoumSettings, string>> = {
+  upgrade_react_18: 'Upgrade to React 18',
   agent_provider: 'AI runtime',
   agent_model: 'Agent model',
   thinking_effort: 'Thinking effort',
@@ -99,6 +101,7 @@ export const SETTING_LABELS: Partial<Record<keyof PantoumSettings, string>> = {
  */
 export const SETTING_DESCRIPTIONS: Record<keyof PantoumSettings, string> = {
   target_version: 'The SPFx version your solutions will be upgraded to. Pantoum applies all necessary patches to reach this version.',
+  upgrade_react_18: 'Follow the target\'s React version move to 18 (SPFx 1.24 and later). When off, the react-family dependency bumps are suppressed and the solution stays on React 17, which SPFx 1.24 still supports. No effect on earlier targets.',
   excluded_patches: 'Comma-separated patch IDs (e.g. FN019002) to skip during upgrade. Useful when a specific patch causes issues or is not applicable to your project.',
   env_injection_strategy: 'How environment variables are injected after migrating from Gulp to Heft. "webpack-patch" is the recommended approach — it patches the Webpack config without modifying source code.',
   agent_provider: 'Selects which AI runtime Pantoum uses for migrations, build-fix loops, and the Studio AI console.',
@@ -170,6 +173,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
         title: 'Upgrade Essentials',
         settings: [
           'target_version',
+          'upgrade_react_18',
           'update_production_deps',
           'ai_fix_m365_errors',
           'ai_fix_build_errors',

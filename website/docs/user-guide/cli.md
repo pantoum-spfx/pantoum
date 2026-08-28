@@ -55,6 +55,7 @@ pantoum --localPath ./my-project --toVersion 1.23.0 --agentModel opus
 |------|------|---------|-------------|
 | `--localPath` | string | `.` | Path to repository containing SPFx solutions |
 | `--toVersion` | string | `1.23.0` | Target SPFx version |
+| `--upgradeReact18` | Follow the target's React move to 18 (SPFx 1.24+); `false` keeps React 17 (default: `true`) |
 | `--agentProvider` | string | `claude` | AI runtime for this public release |
 | `--agentModel` | string | `sonnet` | Claude model: `sonnet` or `opus` |
 | `--aiFixM365Errors` | boolean | `true` | Use AI to fix M365 CLI upgrade errors |

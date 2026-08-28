@@ -20,7 +20,7 @@ Approach:
    - `@typescript-eslint/no-explicit-any`: replace `any` with the actual type (React event types, library types, `unknown` + narrowing as a last resort). Do not weaken tsconfig.
    - `eqeqeq` cases the autofix skipped (usually `== null` / `!= null`): preserve the null-and-undefined semantics explicitly (`=== null || === undefined`) rather than blindly switching to `===`.
    - `react/no-direct-mutation-state`: replace direct `this.state.x = ...` mutations with proper `this.setState({...})` calls (or local variables when the value is only used to build the next state). Keep the update logic identical.
-   - `@rushstack/pair-react-dom-render-unmount`: add the matching `ReactDom.unmountComponentAtNode(...)` in the component/web part dispose path (e.g. `onDispose` in the web part) for every `ReactDom.render(...)` call site.
+   - `@rushstack/pair-react-dom-render-unmount`: pair every mount with an unmount in the dispose path (e.g. `onDispose` in the web part). On the React 18 root API that means `root.unmount()` for the root created with `createRoot(...)`; on React 17 it means `ReactDom.unmountComponentAtNode(...)` for every `ReactDom.render(...)` call site.
    - `@typescript-eslint/no-unused-vars`: remove the unused import/variable (convert to `import type` if only types are used).
 3. Rebuild and repeat until the output contains zero `Warning:` lines.
 

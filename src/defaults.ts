@@ -16,6 +16,14 @@
 /** Default target SPFx version */
 export const DEFAULT_TARGET_VERSION = '1.23.0';
 
+/**
+ * Follow the target's React version move to 18 (SPFx 1.24+). When false,
+ * the CLI's react-family dependency bumps are suppressed and the solution
+ * stays on React 17 — valid under SPFx 1.24's peer range
+ * (@types/react >=17.0.45 <19). No effect on targets below 1.24.
+ */
+export const DEFAULT_UPGRADE_REACT_18 = true;
+
 /** Default environment injection strategy for SPFx 1.22+ Heft migration */
 export const DEFAULT_ENV_INJECTION_STRATEGY = 'webpack-patch' as const;
 export type EnvInjectionStrategy = 'webpack-patch' | 'none';
@@ -292,6 +300,7 @@ export interface PantoumSettingsFlat {
   agent_provider: AgentProvider;
   agent_model: string;
   thinking_effort: ThinkingEffort;
+  upgrade_react_18: boolean;
   update_version_numbers: boolean;
   update_package_json: boolean;
   update_readme_files: boolean;
@@ -331,6 +340,7 @@ export function buildDefaultSettings(): PantoumSettingsFlat {
     agent_provider: DEFAULT_AGENT_PROVIDER,
     agent_model: DEFAULT_AGENT_MODEL,
     thinking_effort: DEFAULT_THINKING_EFFORT,
+    upgrade_react_18: DEFAULT_UPGRADE_REACT_18,
     update_version_numbers: VERSION_UPDATE_DEFAULTS.ENABLED,
     update_package_json: VERSION_UPDATE_DEFAULTS.UPDATE_PACKAGE_JSON,
     update_readme_files: VERSION_UPDATE_DEFAULTS.UPDATE_README,

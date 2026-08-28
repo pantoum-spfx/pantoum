@@ -47,6 +47,8 @@ type OutputOptions = {
 
 export interface UpgradeOptions {
   localPath?: string;
+  /** Resolved settings (snake_case keys) for setting-gated YAML conditions */
+  settingsSnapshot?: Record<string, unknown>;
   includeSolutions?: string[];
   excludeSolutions: string[];
   excludePatchIds: string[];
@@ -210,6 +212,7 @@ export class UpgradeService {
           logger.info('');
           logger.info('📦 [%d/%d] Processing solution: %s', solutions.indexOf(solPathRel) + 1, solutions.length, solutionName);
           await this.processSolution({
+            settingsSnapshot: options.settingsSnapshot,
             solPathRel,
             absoluteSolutionPath,
             solutionName,
@@ -394,6 +397,7 @@ export class UpgradeService {
     excludePatchIds: string[];
     manualAll: any[];
     flags: UpgradeOptions['flags'];
+    settingsSnapshot?: Record<string, unknown>;
     solutionReports: Record<string, SolutionReport>;
     manualConfig?: string;
     fullManualConfig?: any;
@@ -407,6 +411,7 @@ export class UpgradeService {
       absoluteSolutionPath,
       solutionName,
       targetVersion,
+      settingsSnapshot,
       excludePatchIds,
       manualAll,
       flags,
@@ -623,6 +628,7 @@ export class UpgradeService {
       claudeModel: flags.claudeModel,
       agentProvider: flags.agentProvider,
       envInjectionStrategy: flags.envInjectionStrategy,
+      settingsSnapshot,
       debugReports,
       aiMaxRetries: flags.aiMaxRetries,
       thinkingEffort: flags.thinkingEffort,

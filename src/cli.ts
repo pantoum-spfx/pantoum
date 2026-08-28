@@ -55,6 +55,7 @@ interface CliArgs {
   agentProvider?: 'claude' | 'github-copilot';
   agentModel?: string;
   claudeModel?: string;
+  upgradeReact18?: boolean;
   markdown?: boolean;
   updateThirdPartyDeps?: 'none' | 'patch' | 'minor' | 'major';
   updateThirdPartyDevDeps?: 'none' | 'patch' | 'minor' | 'major';
@@ -86,6 +87,7 @@ function cliArgsToOverrides(argv: CliArgs): Partial<PantoumSettingsFlat> {
   if (argv.agentProvider !== undefined) overrides.agent_provider = argv.agentProvider;
   if (argv.agentModel !== undefined) overrides.agent_model = argv.agentModel;
   if (argv.agentModel === undefined && argv.claudeModel !== undefined) overrides.agent_model = argv.claudeModel;
+  if (argv.upgradeReact18 !== undefined) overrides.upgrade_react_18 = argv.upgradeReact18;
   if (argv.aiFixM365Errors !== undefined) overrides.ai_fix_m365_errors = argv.aiFixM365Errors;
   if (argv.aiFixBuildErrors !== undefined) overrides.ai_fix_build_errors = argv.aiFixBuildErrors;
   if (argv.aiFixThirdPartyErrors !== undefined) overrides.ai_fix_third_party_errors = argv.aiFixThirdPartyErrors;
@@ -153,6 +155,7 @@ async function runUpgrade(argv: CliArgs) {
 
   const result = await upgradeRepo({
     localPath,
+    settingsSnapshot: settings as unknown as Record<string, unknown>,
     excludeSolutions: argv.excludeSolutions ?? [],
     excludePatchIds: argv.excludePatchIds ?? settings.excluded_patches ?? [],
     targetVersion: settings.target_version,
@@ -286,6 +289,10 @@ async function main() {
             type: 'string',
             choices: ['sonnet', 'opus', 'gpt-5', 'gpt-5-mini', 'mai-code-1.1-flash', 'mai-code-1-flash-picker'] as const,
             description: 'Model short name for the selected runtime',
+          })
+          .option('upgradeReact18', {
+            type: 'boolean',
+            description: 'Follow the target\'s React move to 18 (SPFx 1.24+); false keeps React 17 within the supported peer range (default: true)',
           })
           .option('markdown', {
             type: 'boolean',

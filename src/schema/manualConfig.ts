@@ -47,6 +47,17 @@ interface CompoundCondition {
   type: "all" | "any";  // AND / OR
   conditions: Condition[];
 }
+interface SettingCondition {
+  /**
+   * Gate a step or filter on a resolved pantoum setting (truthiness check).
+   * `setting` is the snake_case key as written in pantoum.settings.yml,
+   * e.g. "upgrade_react_18". Not supported on `when: success` steps — that
+   * path evaluates conditions without a context and falls back to built-in
+   * defaults with a warning.
+   */
+  type: "settingEnabled" | "settingDisabled";
+  setting: string;
+}
 
 export type Condition =
   | AlwaysCondition
@@ -54,7 +65,8 @@ export type Condition =
   | InstructionCondition
   | FileExistsCondition
   | FileContainsCondition
-  | CompoundCondition;
+  | CompoundCondition
+  | SettingCondition;
 
 /**
  * A "success" step runs a command, scans its stdout/stderr for a regex
@@ -180,10 +192,18 @@ interface VersionUpdateConfig {
 export interface PatchFilter {
   id: string;
   description: string;
-  /** Exact instruction ID to target. Exactly one of targetPatchId / targetPatchIdPrefix must be set. */
+  /** Exact instruction ID to target. Exactly one of targetPatchId / targetPatchIdPrefix / targetPackageNames must be set. */
   targetPatchId?: string;
   /** Prefix match — excludes every instruction whose ID starts with this (e.g. "FN025" for the @rushstack ESLint override-rule family). */
   targetPatchIdPrefix?: string;
+  /**
+   * Package-name match — drops generated updateDependency/removeDependency
+   * patches for these packages, whatever instruction ID produced them.
+   * Applied after patch generation, so it works when the instruction IDs
+   * are not known in advance (e.g. suppressing the CLI's react-family bumps
+   * when upgrade_react_18 is off).
+   */
+  targetPackageNames?: string[];
   action: "exclude";
   condition: Condition;
 }

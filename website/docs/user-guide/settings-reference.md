@@ -28,6 +28,7 @@ Studio splits settings into:
 | Setting | Purpose |
 |---------|---------|
 | `target_version` | Target SPFx version |
+| `upgrade_react_18` | Follow the target's React move to 18 (SPFx 1.24+); off keeps React 17 within the supported peer range. No effect on earlier targets |
 | `ai_fix_m365_errors` | Claude fixes M365 CLI upgrade issues |
 | `ai_fix_build_errors` | Claude fixes build/test failures |
 | `ai_max_retries` | Retry budget for AI-assisted fixing |
@@ -97,6 +98,7 @@ Older `claude_model` values are still read and normalized to `agent_model` for b
 | Setting | CLI Flag |
 |---------|----------|
 | `target_version` | `--toVersion` |
+| `upgrade_react_18` | `--upgradeReact18` |
 | `agent_provider` | `--agentProvider` |
 | `agent_model` | `--agentModel` |
 | `ai_fix_m365_errors` | `--aiFixM365Errors` |

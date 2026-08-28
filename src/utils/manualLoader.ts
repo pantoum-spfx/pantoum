@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { globSync } from "glob";
 import { logger } from "./logger.js";
+import { buildDefaultSettings } from "../defaults.js";
 
 /**
  * Resolve config path - if relative, resolve from PANTOUM package root
@@ -48,6 +49,8 @@ type SuccessStep = Extract<ManualStep, { when: "success" }>;
  */
 export interface ConditionContext {
   instructionIds?: string[];  // M365 CLI instruction IDs present in the report
+  /** Resolved pantoum settings (snake_case keys) for setting-gated conditions */
+  settings?: Record<string, unknown>;
 }
 
 /**
@@ -170,6 +173,19 @@ export function conditionMet(
       } catch {
         return false;
       }
+    }
+
+    case "settingEnabled":
+    case "settingDisabled": {
+      // The success-step path evaluates conditions without a context; failing
+      // toward the documented defaults beats silently evaluating false.
+      let settings = context?.settings;
+      if (!settings) {
+        logger.warn('Condition "%s" on setting "%s" evaluated without settings context — using built-in defaults', cond.type, cond.setting);
+        settings = buildDefaultSettings() as unknown as Record<string, unknown>;
+      }
+      const enabled = Boolean(settings[cond.setting]);
+      return cond.type === "settingEnabled" ? enabled : !enabled;
     }
 
     case "all":
