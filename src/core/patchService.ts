@@ -44,6 +44,8 @@ interface GeneratePatchesOptions {
   claudeModel?: string;
   agentProvider?: AgentProvider;
   envInjectionStrategy?: EnvInjectionStrategy;
+  /** Resolved settings (snake_case keys) for setting-gated YAML conditions */
+  settingsSnapshot?: Record<string, unknown>;
   debugReports?: boolean;
   aiMaxRetries?: number;
   thinkingEffort?: string;
@@ -115,7 +117,8 @@ export class PatchService {
       upgradeReport,
       5,
       true, // useDeterministic
-      envInjectionStrategy ?? 'webpack-patch'
+      envInjectionStrategy ?? 'webpack-patch',
+      options.settingsSnapshot
     );
 
     // 2b) Process patches that require Claude migration analysis (Phase 3)
@@ -194,7 +197,7 @@ export class PatchService {
     // 2) Manual post-steps (Phase 4)
     // Build condition context with instruction IDs for condition evaluation
     const instructionIds = upgradeReport.map((instr: any) => instr.id).filter(Boolean);
-    const conditionContext = { instructionIds };
+    const conditionContext = { instructionIds, settings: options.settingsSnapshot };
 
     const allPostSteps = manualSteps.filter(s => s.when === 'post' && s.enabled !== false);
     const postSteps = allPostSteps.filter(s => conditionMet(s.condition, solutionPath, conditionContext));

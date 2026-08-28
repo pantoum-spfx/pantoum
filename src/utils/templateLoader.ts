@@ -20,6 +20,7 @@ export type TemplateName =
   | 'migration-preamble'
   | 'migration-preamble-removal'
   | 'pnp-v4-migration'
+  | 'react-18-migration'
   | 'mgt-migration'
   | 'build-error-fix'
   | 'm365-cli-error-fix'

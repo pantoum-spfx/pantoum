@@ -549,7 +549,8 @@ export async function generatePatchesHybrid(
   rawJsonReport: unknown[],
   _batchSize: number = 1,
   _useDeterministic: boolean = true,
-  envInjectionStrategy: string = 'webpack-patch'
+  envInjectionStrategy: string = 'webpack-patch',
+  settings?: Record<string, unknown>
 ): Promise<PatchObject[]> {
   const cfgPath = DEFAULTS.PATCHES_FILE;
 
@@ -558,20 +559,28 @@ export async function generatePatchesHybrid(
 
   // Extract instruction IDs for condition evaluation
   const instructionIds = rawJsonReport.map((instr: any) => instr.id).filter(Boolean);
-  const conditionContext = { instructionIds };
+  const conditionContext = { instructionIds, settings };
 
   // Load patch filters from YAML config
   const patchFilters = loadPatchFilters(cfgPath);
 
   // Build set of patch IDs to exclude based on filters
   const filterExcludeIds = new Set<string>();
+  // Package-name filters apply after generation (their instruction IDs are
+  // not knowable in advance); collect the active ones here.
+  const packageNameFilters: Array<{ id: string; description: string; packages: Set<string> }> = [];
   for (const filter of patchFilters) {
     const hasExact = !!filter.targetPatchId;
     const hasPrefix = !!filter.targetPatchIdPrefix;
-    if (hasExact === hasPrefix) {
-      throw new Error(`Patch filter ${filter.id} must set exactly one of targetPatchId or targetPatchIdPrefix`);
+    const hasPackages = !!filter.targetPackageNames?.length;
+    if ([hasExact, hasPrefix, hasPackages].filter(Boolean).length !== 1) {
+      throw new Error(`Patch filter ${filter.id} must set exactly one of targetPatchId, targetPatchIdPrefix or targetPackageNames`);
     }
     if (filter.action !== 'exclude' || !conditionMet(filter.condition, solutionDir, conditionContext)) {
+      continue;
+    }
+    if (hasPackages) {
+      packageNameFilters.push({ id: filter.id, description: filter.description, packages: new Set(filter.targetPackageNames) });
       continue;
     }
     if (hasExact) {
@@ -624,6 +633,19 @@ export async function generatePatchesHybrid(
     if (patch) {
       // Apply normalization (e.g., convert cat commands to addFile)
       patch = normaliseRunShellToAddFile(patch, solutionDir);
+
+      // Package-name filters: drop dependency patches for suppressed packages
+      // regardless of which instruction ID produced them.
+      const patchAny = patch as any;
+      const isDepPatch = patchAny.type === 'updateDependency' || patchAny.type === 'removeDependency';
+      const suppressor = isDepPatch && patchAny.packageName
+        ? packageNameFilters.find(f => f.packages.has(patchAny.packageName))
+        : undefined;
+      if (suppressor) {
+        logger.info(`Patch filter ${suppressor.id}: dropping ${instrObj.id} (${patchAny.packageName}) — ${suppressor.description}`);
+        continue;
+      }
+
       allPatches.push(patch);
       logger.info(`Generated deterministic patch for ${instrObj.id}`);
     } else {

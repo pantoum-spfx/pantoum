@@ -372,6 +372,36 @@ manualSteps:
     depType: devDependencies
     packageName: "@microsoft/rush-stack-compiler-5.3"
     skipIfMissing: true
+
+  # React 17 → 18 code migration for SPFx 1.24+ targets.
+  # Dormant until the M365 CLI ships its 1.24 upgrade rules: flip `enabled`
+  # and confirm the react instruction id (FN001008 is the historical react
+  # dependency rule id) against a real 1.24 report. The version double-set
+  # with the CLI's own react patch is idempotent; `packageVersion < 18`
+  # keeps repeat runs from re-migrating.
+  - id: "M000018"
+    enabled: false
+    title: "Migrate React 17 -> 18 code patterns"
+    description: "Rewrite ReactDom.render/unmountComponentAtNode to the createRoot API when SPFx 1.24 moves the solution to React 18"
+    when: post
+    condition:
+      type: all
+      conditions:
+        - type: settingEnabled
+          setting: "upgrade_react_18"
+        - type: instructionPresent
+          instructionId: "FN001008"
+        - type: packageVersion
+          packageName: "react"
+          comparator: "<"
+          version: "18.0.0"
+    type: updateDependency
+    file: package.json
+    depType: dependencies
+    packageName: "react"
+    newVersion: "18.3.1"
+    requiresMigrationAnalysis: true
+    aiContext: "react-17-to-18"
   # ─────────── Deterministic Steps (run during M365 CLI patch generation) ───────────
 
   # Sass deprecation config for SPFx 1.22+ Heft
@@ -702,6 +732,21 @@ aiContexts:
         description: "Remove Person component import (use <mgt-person> web component)"
       - pattern: 'import.*PeoplePicker.*from.*mgt'
         description: "Remove PeoplePicker import (use <mgt-people-picker> web component)"
+  react-17-to-18:
+    description: "React 17 to 18 migration for SPFx web parts and extensions"
+    targetVersion: "18.3.1"
+    template: "react-18-migration"
+    verificationPatterns:
+      - pattern: 'ReactDom\.render\('
+        description: "Replace ReactDom.render with createRoot(...).render, root held as a class field"
+      - pattern: 'ReactDOM\.render\('
+        description: "Replace ReactDOM.render with createRoot(...).render, root held as a class field"
+      - pattern: 'unmountComponentAtNode'
+        description: "Replace unmountComponentAtNode with root.unmount() in the dispose path"
+      - pattern: 'ReactDom\.hydrate\('
+        description: "Replace hydrate with hydrateRoot from react-dom/client"
+      - pattern: 'ReactDOM\.hydrate\('
+        description: "Replace hydrate with hydrateRoot from react-dom/client"
 
 # ─────────── Patch Filters ───────────
 # Conditionally exclude M365 CLI patches that conflict with other instructions
@@ -732,6 +777,19 @@ patchFilters:
     condition:
       type: instructionPresent
       instructionId: "FN015008"
+
+  # Keep React 17 when the user opts out of the React 18 move: drop the CLI's
+  # react-family dependency bumps by package name (their FN ids are not known
+  # until the 1.24 rules ship; the parsed packageName is deterministic).
+  # sp-webpart-base@1.24 peers @types/react >=17.0.45 <19, so React 17 stays
+  # valid. Fluent bumps are intentionally NOT suppressed (peers <20).
+  - id: "FILTER003"
+    description: "Keep React 17: drop react-family bumps when upgrade_react_18 is off"
+    targetPackageNames: ["react", "react-dom", "@types/react", "@types/react-dom"]
+    action: exclude
+    condition:
+      type: settingDisabled
+      setting: "upgrade_react_18"
 
 # ─────────── Version Corrections ───────────
 # Fix invalid versions recommended by M365 CLI

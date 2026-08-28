@@ -93,6 +93,7 @@ export const CLI_FIELD_MAP: Record<string, string> = {
   agent_provider: 'agentProvider',
   agent_model: 'agentModel',
   thinking_effort: 'thinkingEffort',
+  upgrade_react_18: 'upgradeReact18',
   update_version_numbers: 'versionUpdates',
   update_package_json: 'updatePackageJson',
   update_readme_files: 'updateReadme',
